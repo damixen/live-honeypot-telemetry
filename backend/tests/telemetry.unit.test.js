@@ -1,4 +1,3 @@
-
 const {
   test,
   beforeEach,
@@ -9,6 +8,10 @@ const assert = require("node:assert/strict");
 
 const MODULE_PATH = require.resolve(
   "../packages/live-telemetry/telemetry/telemetry"
+);
+
+const CORE_MODULE_PATH = require.resolve(
+  "../lib/telemetry-core.cjs"
 );
 
 const HOST_ID = "hp-do-sfo3";
@@ -23,6 +26,16 @@ let fetchCalls;
 // -------------------------
 // TEST HELPERS
 // -------------------------
+
+function clearTelemetryModules() {
+  delete require.cache[MODULE_PATH];
+  delete require.cache[CORE_MODULE_PATH];
+}
+
+function reloadTelemetryModule() {
+  clearTelemetryModules();
+  ({ main } = require(MODULE_PATH));
+}
 
 function dailyKey(date) {
   return `telemetry:daily:${HOST_ID}:${date}`;
@@ -94,10 +107,8 @@ beforeEach(() => {
     };
   };
 
-  // Reload module to reset internal cache and configuration.
-  delete require.cache[MODULE_PATH];
-
-  ({ main } = require(MODULE_PATH));
+  // Reload both modules to reset internal cache and configuration.
+  reloadTelemetryModule();
 });
 
 afterEach(() => {
@@ -111,7 +122,7 @@ afterEach(() => {
 
   Object.assign(process.env, originalEnv);
 
-  delete require.cache[MODULE_PATH];
+  clearTelemetryModules();
 });
 
 // -------------------------
@@ -414,8 +425,7 @@ test("cache: missing dates are not cached", async () => {
 test("cache: evicts least recently used entry", async () => {
   process.env.MAX_CACHE_ENTRIES = "2";
 
-  delete require.cache[MODULE_PATH];
-  ({ main } = require(MODULE_PATH));
+  reloadTelemetryModule();
 
   seedDaily("2026-11-27");
   seedDaily("2026-11-28");
@@ -445,8 +455,7 @@ test("cache: evicts least recently used entry", async () => {
 test("cache: disabled cache always fetches Upstash", async () => {
   process.env.CACHE_TTL_SECONDS = "0";
 
-  delete require.cache[MODULE_PATH];
-  ({ main } = require(MODULE_PATH));
+  reloadTelemetryModule();
 
   seedDaily("2026-11-29");
 

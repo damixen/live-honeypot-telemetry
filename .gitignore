@@ -6,3 +6,5 @@ __pycache__/
 node_modules
 package-lock.json
 .DS_Store
+backend/packages/live-telemetry/telemetry/telemetry-core.cjs
+backend/packages/honeypot-mcp/server/telemetry-core.cjs
