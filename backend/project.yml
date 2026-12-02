@@ -1,6 +1,16 @@
 parameters: {}
 environment: {}
 packages:
+    - name: honeypot-mcp
+      functions:
+      - name: server
+        runtime: "nodejs:22"
+        web: raw
+        environment:
+          DEBUG: "true"
+        limits:
+          timeout: 10000
+          memory: 256
     - name: live-telemetry
       shared: false
       environment: {}
