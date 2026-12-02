@@ -6,7 +6,10 @@ packages:
       - name: server
         runtime: "nodejs:22"
         web: raw
+        webSecure: "${MCP_AUTH_TOKEN}"
         environment:
+          UPSTASH_URL: "${UPSTASH_URL}"
+          UPSTASH_TOKEN: "${UPSTASH_TOKEN}"
           DEBUG: "true"
         limits:
           timeout: 10000
